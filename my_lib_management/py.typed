@@ -1,0 +1,2 @@
+# Ce fichier dit à mypy et aux éditeurs que les annotations de types
+# de ce paquet sont fournies avec le code.

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "my-lib-management"
+version = "1.0.0"
+description = "Télémétrie simple pour les petits projets : un battement, un tableau de bord, zéro dépendance."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "my-lib-management", email = "contact@my-lib-management.com" },
+]
+keywords = ["telemetry", "monitoring", "metrics", "dashboard", "lightweight"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Monitoring",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://my-lib-management.com"
+Documentation = "https://my-lib-management.com/documentation.html"
+Source = "https://github.com/my-lib-management/my-lib-management"
+
+[tool.setuptools]
+packages = ["my_lib_management"]
+
+[tool.setuptools.package-data]
+my_lib_management = ["py.typed"]

@@ -1,0 +1,14 @@
+# Fichiers de travail, jamais publiés
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.idea/
+.vscode/
+
+# Rapport interne du projet (garde les notes de fabrication hors du dépôt)
+RAPPORT.txt
