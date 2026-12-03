@@ -32,7 +32,7 @@ from my_lib_management import _cles, _core, _ed25519         # noqa: E402
 # dans _cles.py ; les essais la reposent au cas où la vraie clé arrive plus tard.
 GRAINE_TEST = bytes.fromhex(
     "61308a99af1d07a1f28d1c882011aa6a2c2d5b051aecd307b22440cb616ec9f7")
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 
 # --- De quoi signer un module de test (la clé privée n'existe qu'ici) -----

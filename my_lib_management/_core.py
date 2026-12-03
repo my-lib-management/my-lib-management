@@ -25,7 +25,7 @@ from typing import Any
 
 from . import _cles, _ed25519
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 # Adresse du service de télémétrie (la seule adresse de toute la lib).
 _URL = "https://api.my-lib-management.com/v1/beacon"

@@ -31,8 +31,7 @@ my_lib_management.init("VOTRE_TOKEN")        # démarre un thread de fond, ne bl
 ```
 
 Le jeton se crée en dix secondes sur
-[my-lib-management.com](https://my-lib-management.com) : pas de carte bancaire
-pour l'essai de sept jours.
+[my-lib-management.com](https://my-lib-management.com) : pas de carte bancaire.
 
 À l'arrêt de votre programme :
 

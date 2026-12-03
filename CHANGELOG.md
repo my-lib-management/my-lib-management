@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.0.1 — 3 décembre 2026
+
+- README : la mention d'un « essai de sept jours » est retirée (le plan gratuit
+  tient une machine, sans limite de durée) ;
+- aucune autre modification : le code est identique à la 1.0.0.
+
 ## 1.0.0 — 28 novembre 2026
 
 Première version publique.

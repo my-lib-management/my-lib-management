@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "my-lib-management"
-version = "1.0.0"
+version = "1.0.1"
 description = "Télémétrie simple pour les petits projets : un battement, un tableau de bord, zéro dépendance."
 readme = "README.md"
 requires-python = ">=3.12"
