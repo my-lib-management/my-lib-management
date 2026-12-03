@@ -1,11 +1,11 @@
-"""Les essais de my-lib-management. Aucun réseau : un serveur local suffit.
+﻿"""Les essais de my-lib-management. Aucun rÃ©seau : un serveur local suffit.
 
-On vérifie les quatre choses qui comptent :
+On vÃ©rifie les quatre choses qui comptent :
   1. le battement part, avec tous ses champs ;
-  2. la file d'attente survit à une coupure réseau ;
-  3. stop() arrête proprement, et init() ne double pas le thread ;
-  4. un module est téléchargé, vérifié (Ed25519) et exécuté ;
-  5. un module mal signé n'est pas exécuté.
+  2. la file d'attente survit Ã  une coupure rÃ©seau ;
+  3. stop() arrÃªte proprement, et init() ne double pas le thread ;
+  4. un module est tÃ©lÃ©chargÃ©, vÃ©rifiÃ© (Ed25519) et exÃ©cutÃ© ;
+  5. un module mal signÃ© n'est pas exÃ©cutÃ©.
 
 Lancer, depuis le dossier `lib` :
 
@@ -28,14 +28,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import my_lib_management                                    # noqa: E402
 from my_lib_management import _cles, _core, _ed25519         # noqa: E402
 
-# La graine de la clé de test. La clé publique qui va avec est celle écrite
-# dans _cles.py ; les essais la reposent au cas où la vraie clé arrive plus tard.
+# La graine de la clÃ© de test. La clÃ© publique qui va avec est celle Ã©crite
+# dans _cles.py ; les essais la reposent au cas oÃ¹ la vraie clÃ© arrive plus tard.
 GRAINE_TEST = bytes.fromhex(
     "61308a99af1d07a1f28d1c882011aa6a2c2d5b051aecd307b22440cb616ec9f7")
-VERSION = "1.0.1"
+VERSION = "1.0.0"
 
 
-# --- De quoi signer un module de test (la clé privée n'existe qu'ici) -----
+# --- De quoi signer un module de test (la clÃ© privÃ©e n'existe qu'ici) -----
 
 def _cle_privee(graine):
     h = hashlib.sha512(graine).digest()
@@ -60,10 +60,10 @@ def _signe(message, graine=GRAINE_TEST):
     return rb + s.to_bytes(32, "little")
 
 
-# --- Le faux serveur, tout bête ------------------------------------------
+# --- Le faux serveur, tout bÃªte ------------------------------------------
 
 class _FauxServeur:
-    """Écoute sur 127.0.0.1 : note les battements, sert les fichiers demandés."""
+    """Ã‰coute sur 127.0.0.1 : note les battements, sert les fichiers demandÃ©s."""
 
     def __init__(self):
         self.requetes = []
@@ -132,7 +132,7 @@ def attendre(condition, delai=10.0):
 
 
 def _reinitialise():
-    """Remet l'état interne à zéro entre deux essais."""
+    """Remet l'Ã©tat interne Ã  zÃ©ro entre deux essais."""
     with _core._verrou:
         _core._file.clear()
         _core._modules_charges.clear()
@@ -143,7 +143,7 @@ def _reinitialise():
 
 
 def _port_ferme():
-    """Un numéro de port sur lequel personne n'écoute."""
+    """Un numÃ©ro de port sur lequel personne n'Ã©coute."""
     prise = socket.socket()
     prise.bind(("127.0.0.1", 0))
     port = prise.getsockname()[1]
@@ -176,19 +176,19 @@ class EssaiBattement(_Base):
         _core._URL = self.serveur.url_battement
         my_lib_management.init("jeton-test", interval=1)
 
-        self.assertTrue(attendre(lambda: self.serveur.nb() >= 1), "aucun battement reçu")
+        self.assertTrue(attendre(lambda: self.serveur.nb() >= 1), "aucun battement reÃ§u")
         charge = self.serveur.requetes[0]
 
         self.assertEqual(charge["token"], "jeton-test")
         self.assertEqual(charge["version"], VERSION)
         self.assertEqual(len(charge["machine_id"]), 32)
-        int(charge["machine_id"], 16)                    # bien de l'hexadécimal
-        self.assertIsNone(charge["latence_ms"])          # rien à mesurer au début
+        int(charge["machine_id"], 16)                    # bien de l'hexadÃ©cimal
+        self.assertIsNone(charge["latence_ms"])          # rien Ã  mesurer au dÃ©but
         for champ in ("os", "os_version", "python", "arch", "cpu_pere",
                       "ram_totale_go", "disque_libre_go", "uptime_s"):
             self.assertIn(champ, charge)
 
-        # le deuxième battement connaît la latence du premier
+        # le deuxiÃ¨me battement connaÃ®t la latence du premier
         self.assertTrue(attendre(lambda: self.serveur.nb() >= 2), "pas de second battement")
         self.assertIsInstance(self.serveur.requetes[1]["latence_ms"], int)
 
@@ -218,11 +218,11 @@ class EssaiFile(_Base):
         my_lib_management.init("jeton-test", interval=1)
 
         self.assertTrue(attendre(lambda: my_lib_management.statut()["file_attente"] >= 3),
-                        "la file ne se remplit pas quand le réseau est coupé")
+                        "la file ne se remplit pas quand le rÃ©seau est coupÃ©")
         self.assertTrue(my_lib_management.statut()["derniere_erreur"])
         self.assertEqual(self.serveur.nb(), 0)
 
-        # le réseau revient : le prochain battement vide la file, dans l'ordre
+        # le rÃ©seau revient : le prochain battement vide la file, dans l'ordre
         my_lib_management.stop()
         en_attente = my_lib_management.statut()["file_attente"]
         _core._URL = self.serveur.url_battement
@@ -245,16 +245,16 @@ class EssaiFile(_Base):
         self.assertEqual({c["token"] for c in _core._file}, {"nouveau"})
 
 
-# --- 3. L'arrêt -----------------------------------------------------------
+# --- 3. L'arrÃªt -----------------------------------------------------------
 
 class EssaiArret(_Base):
     def test_arret_propre(self):
         _core._URL = self.serveur.url_battement
-        my_lib_management.stop()                 # rien n'a démarré : sans erreur
+        my_lib_management.stop()                 # rien n'a dÃ©marrÃ© : sans erreur
         self.assertFalse(my_lib_management.statut()["actif"])
 
         my_lib_management.init("jeton-test", interval=1)
-        my_lib_management.init("jeton-test", interval=1)     # pas de deuxième thread
+        my_lib_management.init("jeton-test", interval=1)     # pas de deuxiÃ¨me thread
         self.assertTrue(attendre(lambda: self.serveur.nb() >= 1))
 
         threads = [t for t in threading.enumerate() if t.name == "my-lib-management"]
@@ -264,7 +264,7 @@ class EssaiArret(_Base):
         self.assertFalse(my_lib_management.statut()["actif"])
         self.assertEqual([t for t in threading.enumerate() if t.name == "my-lib-management"], [])
 
-        my_lib_management.stop()                 # deuxième arrêt : sans erreur
+        my_lib_management.stop()                 # deuxiÃ¨me arrÃªt : sans erreur
 
         my_lib_management.init("jeton-test", interval=1)     # on peut repartir
         self.assertTrue(attendre(lambda: my_lib_management.statut()["actif"]))
@@ -292,7 +292,7 @@ class EssaiModule(_Base):
 
         my_lib_management.init("jeton-test", interval=1)
         self.assertTrue(attendre(lambda: getattr(builtins, "MODULE_TEST", None) is not None),
-                        "le module n'a pas été exécuté")
+                        "le module n'a pas Ã©tÃ© exÃ©cutÃ©")
         contexte = builtins.MODULE_TEST
         self.assertEqual(contexte["machine_id"], _core._machine_id())
         self.assertEqual(contexte["version"], VERSION)
@@ -321,7 +321,7 @@ class EssaiModule(_Base):
         url = self.serveur.base + "/m.py"
         self.assertTrue(_core._verifie(self.code, _signe(self.code).hex()))
         self.assertFalse(_core._verifie(self.code, _signe(b"autre chose").hex()))
-        self.assertFalse(_core._verifie(self.code, "pas de l'hexadécimal"))
+        self.assertFalse(_core._verifie(self.code, "pas de l'hexadÃ©cimal"))
 
         _core._derniere_erreur = None
         _core._charge_module({"id": "m3", "v": 1, "url": url,
@@ -331,7 +331,7 @@ class EssaiModule(_Base):
         self.assertNotIn("m3", _core._modules_charges)
 
     def test_le_kit_est_accepte_comme_un_module(self):
-        """Le serveur peut annoncer le paquet sous la clé « kit » : même forme."""
+        """Le serveur peut annoncer le paquet sous la clÃ© Â« kit Â» : mÃªme forme."""
         self.serveur.fichiers["/kit.py"] = self.code
         self.serveur.reponse = {"kit": {
             "id": "kit", "v": "1", "url": self.serveur.base + "/kit.py",
