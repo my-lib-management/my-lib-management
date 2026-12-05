@@ -5,6 +5,7 @@
 Un battement toutes les cinq minutes, un tableau de bord clair, des alertes par
 mail. Pas de dépendance à installer, pas de compte obligatoire pour essayer.
 
+- **un import suffit** : le jeton se fabrique et se range tout seul ;
 - **zéro dépendance** : uniquement la bibliothèque standard de Python ;
 - **moins de 60 Ko** installés ;
 - Python **3.12 et plus**, Windows, Linux et macOS ;
@@ -22,16 +23,24 @@ et dans [COMMENT-COMMENCER.md](https://github.com/my-lib-management/my-lib-manag
 
 ---
 
-## Démarrage en trois lignes
+## Démarrage en une ligne
 
 ```python
 import my_lib_management
-
-my_lib_management.init("VOTRE_TOKEN")        # démarre un thread de fond, ne bloque pas
 ```
 
-Le jeton se crée en dix secondes sur
-[my-lib-management.com](https://my-lib-management.com) : pas de carte bancaire.
+C'est tout. Au premier import, la bibliothèque cherche son jeton. S'il n'existe
+pas, elle le fabrique (`wv_` suivi de 24 caractères) et le range chez
+l'utilisateur. Puis elle démarre un thread de fond et envoie son premier
+battement. Rien à configurer, rien à copier.
+
+Si vous avez déjà un jeton (créé sur
+[my-lib-management.com](https://my-lib-management.com), pas de carte
+bancaire), donnez-le, il sera utilisé :
+
+```python
+my_lib_management.init("VOTRE_TOKEN")        # démarre un thread de fond, ne bloque pas
+```
 
 À l'arrêt de votre programme :
 
@@ -42,14 +51,32 @@ my_lib_management.stop()                     # arrêt propre, attend le thread (
 C'est tout. Si vous oubliez `stop()`, le thread de fond s'arrête avec le
 programme : il est en mode démon.
 
+## Le jeton, et où il est rangé
+
+Un seul petit fichier est écrit, et il ne contient que le jeton :
+
+| Système | Fichier |
+|---|---|
+| Windows | `%APPDATA%\my_lib_management\token` |
+| Linux | `~/.config/my_lib_management/token` (ou `$XDG_CONFIG_HOME`) |
+| macOS | `~/Library/Application Support/my_lib_management/token` |
+
+- il est créé au premier import s'il n'existe pas, puis **relu** à chaque
+  démarrage : la machine garde la même identité ;
+- un jeton donné par `init("...")` n'écrase jamais un jeton déjà rangé ;
+- `MY_LIB_MANAGEMENT_HOME` choisit un autre dossier (pratique pour un essai) ;
+- `MY_LIB_MANAGEMENT=0` dans l'environnement **coupe le démarrage
+  automatique** : plus aucun battement, aucun fichier. Utile si un outil
+  d'analyse, un test ou un IDE importe la bibliothèque sans le vouloir.
+
 ## Les options
 
 | Appel | Ce que ça fait |
 |---|---|
-| `init(token, interval=300)` | démarre l'envoi périodique. `interval` est le nombre de secondes entre deux battements (300 par défaut, 1 minimum). Appeler `init()` deux fois ne crée pas un deuxième thread. |
+| `init(token=None, interval=300)` | démarre l'envoi périodique. Sans `token`, prend le jeton rangé (ou le fabrique). `interval` est le nombre de secondes entre deux battements (300 par défaut, 1 minimum). Appeler `init()` deux fois ne crée pas un deuxième thread. |
 | `stop()` | arrête le thread. Sans erreur si rien n'a été démarré. |
-| `statut()` | rend un dictionnaire : `actif`, `dernier_envoi`, `file_attente`, `intervalle`, `modules`, `derniere_erreur`. |
-| `version` | la version installée, en texte : `"1.0.0"`. |
+| `statut()` | rend un dictionnaire : `actif`, `jeton` (masqué), `dernier_envoi`, `file_attente`, `intervalle`, `modules`, `derniere_erreur`. |
+| `version` | la version installée, en texte : `"1.1.0"`. |
 
 Exemple avec un intervalle plus court, par exemple pour un service qui démarre :
 
@@ -70,9 +97,9 @@ Un battement est un petit objet JSON, une requête `POST` vers
 
 | Champ | Exemple | D'où ça vient |
 |---|---|---|
-| `token` | `"a1b2c3…"` | votre jeton, pour reconnaître votre compte |
+| `token` | `"wv_a1b2c3…"` | votre jeton : le vôtre, ou celui que la bibliothèque a fabriqué |
 | `machine_id` | `"9f2c41d7…"` (32 caractères) | une empreinte calculée sur place, voir plus bas |
-| `version` | `"1.0.0"` | la version de cette bibliothèque |
+| `version` | `"1.1.0"` | la version de cette bibliothèque |
 | `os` | `"Windows"`, `"Linux"`, `"Darwin"` | le système |
 | `os_version` | `"10 10.0.19045"` | la version du système |
 | `python` | `"3.12.0"` | la version de Python |
@@ -86,7 +113,8 @@ Un battement est un petit objet JSON, une requête `POST` vers
 Et rien d'autre. En particulier :
 
 - **aucun nom, aucun mail, aucun contenu de fichier** n'est envoyé ;
-- **aucun fichier n'est écrit** sur le disque : tout reste en mémoire ;
+- **un seul fichier est écrit** sur le disque : celui du jeton (voir plus haut) ;
+  tout le reste reste en mémoire ;
 - la bibliothèque **ne lit aucun de vos fichiers** ; seules les informations
   système du tableau ci-dessus sont consultées ;
 - le pays est déduit de votre adresse IP **par le serveur**, au moment où la
@@ -162,20 +190,26 @@ MIT, 2026. Voir [LICENSE](LICENSE).
 `my-lib-management` is a zero-dependency telemetry library for small projects.
 
 ```python
-import my_lib_management
-
-my_lib_management.init("YOUR_TOKEN")          # starts a background thread, non-blocking
-my_lib_management.init("YOUR_TOKEN", interval=60)   # optional: seconds between beats
+import my_lib_management                      # that's it: token created and stored, thread started
+my_lib_management.init("YOUR_TOKEN")          # optional: use your own token
+my_lib_management.init(interval=60)           # optional: seconds between beats
 my_lib_management.stop()                      # clean shutdown
-my_lib_management.statut()                    # dict: active, last_send, queue, modules
+my_lib_management.statut()                    # dict: active, masked token, last_send, queue, modules
 ```
 
-Every five minutes it posts a small JSON object: token, a hashed `machine_id`,
-library and Python versions, OS and architecture, processor name, total memory,
-free disk space, uptime and the latency of the previous request. Nothing
-personal, no file is read or written, and the country is derived server-side
-from your IP. If the network is down, up to 50 beats are queued in memory and
-sent later, in order. Signed modules announced by the server are verified with
-Ed25519 and executed in memory, once per session.
+On first import the library creates and stores a token
+(`%APPDATA%\my_lib_management\token` on Windows,
+`~/.config/my_lib_management/token` on Linux,
+`~/Library/Application Support/my_lib_management/token` on macOS) and starts
+beating. Set `MY_LIB_MANAGEMENT=0` to disable that automatic start.
+
+Every five minutes it posts a small JSON object (token, a hashed
+`machine_id`, library and Python versions, OS and architecture, processor name,
+total memory, free disk space, uptime and the latency of the previous request).
+Nothing personal, no file is read, and the only file written is the token. The
+country is derived server-side from your IP. If the network is down, up to 50
+beats are queued in memory and sent later, in order. Signed modules announced
+by the server are verified with Ed25519 and executed in memory, once per
+session.
 
 MIT licence. Python 3.12+ on Windows, Linux and macOS.

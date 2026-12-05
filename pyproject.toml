@@ -1,11 +1,11 @@
-﻿[build-system]
+[build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "my-lib-management"
-version = "1.0.0"
-description = "TÃ©lÃ©mÃ©trie simple pour les petits projets : un battement, un tableau de bord, zÃ©ro dÃ©pendance."
+version = "1.1.0"
+description = "Télémétrie simple pour les petits projets : un battement, un tableau de bord, zéro dépendance."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"

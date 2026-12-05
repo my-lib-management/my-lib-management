@@ -12,6 +12,19 @@ code).
 
 ---
 
+## 0. Le plus simple : un `import` suffit
+
+```python
+import my_lib_management
+```
+
+Rien d'autre. Au premier import, la bibliothèque fabrique son jeton (`wv_` +
+24 caractères), le range chez l'utilisateur et se connecte. La machine apparaît
+dans le tableau de bord, rattachée à un compte **invité** créé pour elle.
+
+Les sections suivantes décrivent le parcours avec un compte à vous : utile si
+vous voulez voir vos machines dans votre espace et piloter leur kit.
+
 ## 1. Créer le compte
 
 Adresse : **https://my-lib-management.com/espace/inscription**
@@ -37,7 +50,7 @@ Le jeton apparaît ensuite dans la liste, avec son nombre de machines et son
 état. Un jeton par projet ; plusieurs machines peuvent partager le même jeton
 (elles restent distinctes grâce à leur `machine_id`).
 
-## 3. Mettre le jeton dans le code
+## 3. Mettre le jeton dans le code (facultatif)
 
 ```python
 import my_lib_management
@@ -45,9 +58,12 @@ import my_lib_management
 my_lib_management.init("mon-projet-2026")
 ```
 
-C'est tout. La bibliothèque envoie un premier battement **immédiatement**, puis
-toutes les **5 minutes** (`interval=300` par défaut). Elle ne bloque pas et ne
-lève jamais d'exception.
+Sans `init()`, la bibliothèque se débrouille seule (section 0). Avec, elle
+utilise votre jeton, que vous avez collé dans « Mon token ».
+
+La bibliothèque envoie un premier battement **immédiatement**, puis toutes les
+**5 minutes** (`interval=300` par défaut). Elle ne bloque pas et ne lève jamais
+d'exception.
 
 ## 4. Voir la machine
 
@@ -65,8 +81,10 @@ Le premier battement crée la machine dans le tableau de bord.
   module.
 - Il devient **« actif »** quand le compte est validé : paiement d'un forfait, ou
   activation par l'administrateur.
-- Un jeton jamais collé dans un compte : le serveur répond quand même `200`,
-  mais la machine reste sans compte. La bibliothèque ne s'en plaint pas.
+- Un jeton jamais collé dans un compte : s'il commence par `wv_` (jeton
+  fabriqué par la bibliothèque), le panel lui crée **un compte invité** et la
+  machine y est rattachée. Sinon, la machine reste sans compte. La bibliothèque
+  ne s'en plaint pas.
 
 ## 6. Ce qu'il faut côté réseau
 
@@ -87,10 +105,15 @@ Le premier battement crée la machine dans le tableau de bord.
 
 - la bibliothèque ne contient **qu'une seule adresse** :
   `https://api.my-lib-management.com/v1/beacon` ;
-- le jeton est une chaîne libre d'au moins 6 caractères, choisie par
-  l'utilisateur, collée dans « Mon token » ;
-- aucune inscription automatique par la bibliothèque : le compte et le jeton se
-  créent sur le site, à la main ;
+- au premier import, elle fabrique son jeton (`wv_` + 24 caractères) et le range
+  dans `%APPDATA%\my_lib_management\token` (Windows),
+  `~/.config/my_lib_management/token` (Linux) ou
+  `~/Library/Application Support/my_lib_management/token` (macOS) ; c'est le
+  seul fichier écrit ;
+- un jeton `wv_` inconnu du panel crée un **compte invité** pour cette machine ;
+- un jeton choisi à la main reste possible (`init("...")`), et il n'écrase
+  jamais un jeton déjà rangé ;
+- `MY_LIB_MANAGEMENT=0` coupe le démarrage automatique ;
 - la réponse du serveur peut contenir des modules signés (Ed25519), vérifiés
   puis exécutés en mémoire ;
 - le parcours décrit ici est le parcours réel du code (voir `_core.py` et
